@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstAid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 667px;
+            background: #f5f5f5;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+            position: relative;
+            border: 8px solid #2c3e50;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            background: #2c3e50;
+            height: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 12px;
+            padding: 0 15px;
+            flex-shrink: 0;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            background: #f5f5f5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .header {
+            background: #1e3a5f;
+            color: white;
+            padding: 18px 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 100%;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            flex: 1;
+            background: #e8e8e8;
+            margin: 0 5px;
+        }
+
+        .nav-item:hover {
+            background: #d0d0d0;
+        }
+
+        .nav-item.active {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 28px;
+            margin-bottom: 3px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .search-section {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 13px;
+            background: #f5f5f5;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0 15px 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+
+        .btn-primary {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #2c4f7c;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e3a5f;
+            border: 2px solid #1e3a5f;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        .emergency-section {
+            background: #8b0000;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .emergency-section:hover {
+            background: #a00000;
+            transform: translateY(-2px);
+        }
+
+        .emergency-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .emergency-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #1e3a5f;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .course-card {
+            background: #4db8c4;
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .course-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            background: #3da7b3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #8b0000;
+            color: white;
+            padding: 40px 30px;
+            border-radius: 10px;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 30px;
+            font-size: 18px;
+            line-height: 1.4;
+        }
+
+        .modal-btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .modal-btn:hover {
+            background: white;
+            color: #8b0000;
+        }
+
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100%;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1e3a5f;
+            margin-bottom: 40px;
+        }
+
+        .profile-icon {
+            width: 100px;
+            height: 100px;
+            border: 4px solid #1e3a5f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 50px;
+            color: #1e3a5f;
+        }
+
+        .link-text {
+            text-align: center;
+            margin-top: 15px;
+            color: #1e3a5f;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: underline;
+        }
+
+        .calling-animation {
+            background: #d4a5a5;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .calling-animation h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quiz-question {
+            background: #4db8c4;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid #4db8c4;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            background: #4db8c4;
+            color: white;
+        }
+
+        .quiz-option.selected {
+            background: #1e3a5f;
+            color: white;
+            border-color: #1e3a5f;
+        }
+
+        .evidence-box {
+            background: white;
+            border: 2px solid #4db8c4;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 15px 0;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .evidence-box.uploaded {
+            color: #1e3a5f;
+            background: #e8f5f7;
+        }
+
+        .evidence-upload {
+            background: #d4a5a5;
+            border: 2px solid #1e3a5f;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 15px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .evidence-upload:hover {
+            background: #c89898;
+        }
+
+        .certificate-item {
+            background: #4db8c4;
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .download-icon-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .download-icon-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .material-sidebar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background: white;
+            border-right: 2px solid #1e3a5f;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 0;
+            gap: 15px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .material-icon {
+            font-size: 28px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .material-icon:hover {
+            background: #f0f0f0;
+        }
+
+        .material-icon.active {
+            background: #4db8c4;
+        }
+
+        .material-content-area {
+            margin-left: 60px;
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .material-item {
+            background: #f5f5f5;
+            border: 2px solid #4db8c4;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .material-item:hover {
+            background: #4db8c4;
+            color: white;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+        }
+
+        .chatbot-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 2px solid #1e3a5f;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .mic-btn {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #1e3a5f;
+            transition: all 0.3s;
+        }
+
+        .chat-input-rounded {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #1e3a5f;
+            color: white;
+            font-size: 14px;
+        }
+
+        .chat-input-rounded::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .send-btn-rounded {
+            background: #1e3a5f;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .login-required-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #1e3a5f;
+        }
+
+        .login-required-message h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .login-required-message p {
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .emergency-guides {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            padding: 15px;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .emergency-guides.active {
+            display: block;
+        }
+
+        .guide-item {
+            background: #f5f5f5;
+            border-left: 4px solid #8b0000;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+
+        .guide-item:hover {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .guide-title {
+            font-weight: bold;
+            color: #1e3a5f;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .guide-preview {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .guide-detail {
+            display: none;
+            background: white;
+            border: 2px solid #8b0000;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .guide-detail.active {
+            display: block;
+        }
+
+        .guide-detail h4 {
+            color: #8b0000;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .guide-detail ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .guide-detail li {
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #856404;
+        }
+
+        .close-guide-btn {
+            background: #8b0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .profile-field {
+            background: #f5f5f5;
+            border: 2px solid #1e3a5f;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>●●●●●</span>
+        </div>
+
+        <!-- Pantalla Principal (No logueado) -->
+        <div class="screen active" id="main-screen">
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="search-section">
+                        <input type="text" class="search-input" placeholder="¿Cómo se hace un vendaje?" id="main-search" onclick="toggleEmergencyGuides()" readonly>
+                    </div>
+                    
+                    <div class="emergency-guides" id="emergency-guides">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3 style="color: #8b0000; font-size: 16px;">🚨 Guías de Emergencia Básicas</h3>
+                            <button onclick="toggleEmergencyGuides()" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">✕</button>
+                        </div>
+                        
+                        <div class="warning-box">
+                            ⚠️ <strong>IMPORTANTE:</strong> Estas son guías básicas de orientación. En caso de emergencia real, siempre llama al 123. Esta información NO reemplaza atención médica profesional.
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('vendaje')">
+                            <div class="guide-title">🩹 Vendaje Básico</div>
+                            <div class="guide-preview">Cómo hacer un vendaje simple de emergencia</div>
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('rcp')">
+                            <div class="guide-title">❤️ RCP Básico</div>
+                            <div class="guide-preview">Reanimación cardiopulmonar de emergencia</div>
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('hemorragia')">
+                            <div class="guide-title">🩸 Control de Hemorragias</div>
+                            <div class="guide-preview">Cómo detener un sangrado abundante</div>
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('quemadura')">
+                            <div class="guide-title">🔥 Quemaduras</div>
+                            <div class="guide-preview">Primeros auxilios para quemaduras</div>
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('atragantamiento')">
+                            <div class="guide-title">🫁 Atragantamiento</div>
+                            <div class="guide-preview">Maniobra de Heimlich</div>
+                        </div>
+
+                        <div class="guide-item" onclick="showGuideDetail('shock')">
+                            <div class="guide-title">⚡ Estado de Shock</div>
+                            <div class="guide-preview">Reconocer y actuar ante el shock</div>
+                        </div>
+                    </div>
+
+                    <div class="section-header">
+                        <span>🎓</span>
+                        <span>MIS CURSOS</span>
+                    </div>
+                    <div class="login-required-message">
+                        <h3>Para poder ver los cursos</h3>
+                        <p>debes iniciar sesión</p>
+                        <button class="btn-primary" onclick="showScreen('login-screen')">Iniciar sesión</button>
+                        <button class="btn-secondary" onclick="showScreen('register-screen')">Crear usuario</button>
+                    </div>
+                    <div class="emergency-section" onclick="showEmergencyModal()">
+                        <div class="emergency-title">LLAMADA</div>
+                        <div class="emergency-number">123</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile-screen')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Guía Detallada -->
+        <div class="modal" id="guide-modal">
+            <div style="background: white; border-radius: 10px; padding: 20px; max-width: 320px; max-height: 500px; overflow-y: auto;">
+                <div id="guide-content"></div>
+                <button class="close-guide-btn" onclick="closeGuideModal()">Cerrar</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Login -->
+        <div class="screen" id="login-screen">
+            <div class="content-wrapper">
+                <div class="login-container">
+                    <button class="back-btn" onclick="showScreen('main-screen')" style="position: absolute; top: 20px; left: 20px; color: #1e3a5f;">←</button>
+                    <div class="logo">InstAid</div>
+                    <div style="width: 100%; max-width: 300px;">
+                        <div class="input-group">
+                            <input type="text" placeholder="Usuario" id="login-user">
+                        </div>
+                        <div class="input-group">
+                            <input type="password" placeholder="Contraseña" id="login-pass">
+                        </div>
+                        <p class="link-text" onclick="alert('Contacta al administrador')">¿Olvidaste tu contraseña?</p>
+                        <button class="btn-primary" onclick="login()">Iniciar sesión</button>
+                        <p class="link-text" onclick="showScreen('register-screen')">¿No tienes cuenta? Regístrate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Registro -->
+        <div class="screen" id="register-screen">
+            <div class="content-wrapper">
+                <div class="login-container">
+                    <button class="back-btn" onclick="showScreen('main-screen')" style="position: absolute; top: 20px; left: 20px; color: #1e3a5f;">←</button>
+                    <div class="profile-icon" style="width: 80px; height: 80px; font-size: 40px;">👤</div>
+                    <div style="width: 100%; max-width: 300px;">
+                        <div class="input-group">
+                            <input type="text" placeholder="Usuario" id="reg-user">
+                        </div>
+                        <div class="input-group">
+                            <input type="password" placeholder="Contraseña" id="reg-pass">
+                        </div>
+                        <div class="input-group">
+                            <input type="password" placeholder="Confirmar contraseña" id="reg-pass-confirm">
+                        </div>
+                        <button class="btn-primary" onclick="validateFirstStep()">Siguiente</button>
+                        <p class="link-text" onclick="showScreen('login-screen')">¿Ya tienes cuenta? Inicia sesión</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Registro Detalles -->
+        <div class="screen" id="register-details-screen">
+            <div class="content-wrapper">
+                <div class="login-container" style="justify-content: flex-start; padding-top: 30px;">
+                    <button class="back-btn" onclick="showScreen('register-screen')" style="position: absolute; top: 20px; left: 20px; color: #1e3a5f;">←</button>
+                    <div class="profile-icon" style="width: 80px; height: 80px; font-size: 40px;">👤</div>
+                    <div style="width: 100%; max-width: 300px;">
+                        <div class="input-group">
+                            <input type="text" placeholder="Nombre" id="reg-name">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" placeholder="Documento" id="reg-doc">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" placeholder="Alergias" id="reg-allergies">
+                        </div>
+                        <div class="input-group">
+                            <input type="text" placeholder="Enfermedades" id="reg-diseases">
+                        </div>
+                        <div class="input-group">
+                            <textarea placeholder="Observaciones" rows="2" id="reg-observations"></textarea>
+                        </div>
+                        <button class="btn-primary" onclick="register()">Crear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Cursos (Logueado) -->
+        <div class="screen" id="courses-screen">
+            <div class="header">
+                <button class="back-btn" onclick="logout()">←</button>
+                MIS CURSOS
+            </div>
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="course-card" onclick="showCourse('Primeros Auxilios')">
+                        Curso de Primeros Auxilios
+                    </div>
+                    <div class="course-card" onclick="showCourse('Primer Respondiente')">
+                        Curso Primer Respondiente
+                    </div>
+                    <div class="course-card" onclick="showCourse('RCP')">
+                        Curso de RCP
+                    </div>
+                    <div class="course-card" onclick="showScreen('certificates-screen')">
+                        Certificados
+                    </div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile-logged-screen')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Detalle de Curso -->
+        <div class="screen" id="course-detail-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('courses-screen')">←</button>
+                <span id="course-detail-title">Primeros Auxilios</span>
+            </div>
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="course-card" onclick="showScreen('quiz-screen')">Quiz</div>
+                    <div class="course-card" onclick="showScreen('evidence-screen')">Evidencias</div>
+                    <div class="course-card" onclick="downloadCert()">Descargar certificado</div>
+                    <div class="course-card" onclick="showScreen('material-screen')">Material de Apoyo</div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="showScreen('courses-screen')">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile-logged-screen')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Quiz -->
+        <div class="screen" id="quiz-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('course-detail-screen')">←</button>
+                QUIZ
+            </div>
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="quiz-question">
+                        ¿Cuál es el número de emergencias en Colombia?
+                    </div>
+                    <div class="quiz-option" onclick="selectOption(this)">112</div>
+                    <div class="quiz-option" onclick="selectOption(this)">123</div>
+                    <div class="quiz-option" onclick="selectOption(this)">911</div>
+                    <div class="quiz-option" onclick="selectOption(this)">132</div>
+                    <button class="btn-primary" style="margin-top: 30px;" onclick="submitQuiz()">Enviar respuestas</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Evidencias -->
+        <div class="screen" id="evidence-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('course-detail-screen')">←</button>
+                EVIDENCIAS
+            </div>
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="evidence-box" id="evidence-1">
+                        <span>📄</span>
+                        <span>Evidencia 1</span>
+                    </div>
+                    <div class="evidence-box" id="evidence-2">
+                        <span>📄</span>
+                        <span>Evidencia 2</span>
+                    </div>
+                    <div class="evidence-box" id="evidence-3">
+                        <span>📄</span>
+                        <span>Evidencia 3</span>
+                    </div>
+                    <div class="evidence-upload" onclick="uploadEvidence()">
+                        <strong>📤 Subir archivo</strong>
+                    </div>
+                    <button class="btn-primary" onclick="submitEvidence()">Enviar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Certificados -->
+        <div class="screen" id="certificates-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('courses-screen')">←</button>
+                CERTIFICADOS
+            </div>
+            <div class="content-wrapper">
+                <div class="content">
+                    <div class="certificate-item">
+                        <span>Certificado Primeros Auxilios</span>
+                        <button class="download-icon-btn" onclick="downloadCertificate('Primeros Auxilios')">⬇</button>
+                    </div>
+                    <div class="certificate-item">
+                        <span>Certificado Primer Respondiente</span>
+                        <button class="download-icon-btn" onclick="downloadCertificate('Primer Respondiente')">⬇</button>
+                    </div>
+                    <div class="certificate-item">
+                        <span>Certificado RCP</span>
+                        <button class="download-icon-btn" onclick="downloadCertificate('RCP')">⬇</button>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="showScreen('courses-screen')">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile-logged-screen')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Material de Apoyo -->
+        <div class="screen" id="material-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('course-detail-screen')">←</button>
+                MATERIAL DE APOYO
+            </div>
+            <div class="content-wrapper" style="position: relative; padding: 0;">
+                <div class="material-sidebar">
+                    <div class="material-icon active" onclick="showMaterial('videos')">🎥</div>
+                    <div class="material-icon" onclick="showMaterial('pdfs')">📄</div>
+                    <div class="material-icon" onclick="showMaterial('guides')">📚</div>
+                    <div class="material-icon" onclick="showMaterial('images')">📷</div>
+                    <div class="material-icon" onclick="showMaterial('links')">🔗</div>
+                </div>
+                <div class="material-content-area" id="material-content">
+                    <h3 style="color: #1e3a5f; margin-bottom: 20px;">Videos del Curso</h3>
+                    <div class="material-item">📹 Introducción a Primeros Auxilios</div>
+                    <div class="material-item">📹 Técnicas de RCP</div>
+                    <div class="material-item">📹 Vendajes básicos</div>
+                    <div class="material-item">📹 Manejo de fracturas</div>
+                    <div class="material-item">📹 Hemorragias y shock</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Chat Bot -->
+        <div class="screen" id="chatbot-screen">
+            <div class="header">
+                <button class="back-btn" onclick="goBackFromChat()">←</button>
+                CHAT BOT
+            </div>
+            <div class="content-wrapper" style="display: flex; flex-direction: column; padding: 0;">
+                <div class="chatbot-messages" id="chatbot-messages">
+                    <div style="background: white; border: 2px solid #1e3a5f; color: #333; padding: 12px 16px; border-radius: 15px; margin: 10px 0; max-width: 70%;">
+                        ¡Hola! Soy tu asistente de primeros auxilios. ¿En qué puedo ayudarte hoy?
+                    </div>
+                </div>
+                <div class="chatbot-input-area">
+                    <button class="mic-btn" onclick="startVoiceInput()">🎤</button>
+                    <input type="text" class="chat-input-rounded" id="chatbot-input" placeholder="Escribe tu mensaje..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                    <button class="send-btn-rounded" onclick="sendChatMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Perfil (No logueado) -->
+        <div class="screen" id="profile-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('main-screen')">←</button>
+                PERFIL
+            </div>
+            <div class="content-wrapper">
+                <div class="login-container">
+                    <div class="profile-icon">👤</div>
+                    <p style="text-align: center; margin-bottom: 30px; color: #1e3a5f; font-weight: bold;">
+                        Para acceder a los cursos<br>debes iniciar sesión
+                    </p>
+                    <button class="btn-primary" onclick="showScreen('login-screen')">Iniciar sesión</button>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('main-screen')">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item active">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Perfil (Logueado) -->
+        <div class="screen" id="profile-logged-screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('courses-screen')">←</button>
+                PERFIL
+            </div>
+            <div class="content-wrapper">
+                <div class="login-container">
+                    <div class="profile-icon">👤</div>
+                    <div style="width: 100%; max-width: 300px;">
+                        <div class="profile-field" id="profile-name">Usuario</div>
+                        <div class="profile-field" id="profile-doc">Documento: 123456789</div>
+                        <div class="profile-field" id="profile-allergies">Alergias: Ninguna</div>
+                        <div class="profile-field" id="profile-diseases">Enfermedades: Ninguna</div>
+                        <div class="profile-field" style="min-height: 100px;" id="profile-observations">
+                            Observaciones: Ninguna
+                        </div>
+                        <button class="btn-primary" onclick="editProfile()">Editar Perfil</button>
+                        <button class="btn-secondary" onclick="logout()" style="margin-top: 30px;">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="showScreen('courses-screen')">
+                    <div class="nav-icon">📖</div>
+                    <div class="nav-label">CURSOS</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('chatbot-screen')">
+                    <div class="nav-icon">🤖</div>
+                    <div class="nav-label">CHAT BOT</div>
+                </div>
+                <div class="nav-item active">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-label">PERFIL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Emergencia -->
+        <div class="modal" id="emergency-modal">
+            <div class="modal-content">
+                <h2>¿DESEA LLAMAR<br>A EMERGENCIAS?</h2>
+                <div class="modal-btn-group">
+                    <button class="modal-btn" onclick="callEmergency()">SÍ</button>
+                    <button class="modal-btn" onclick="closeModal()">NO</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Llamando -->
+        <div class="modal" id="calling-modal">
+            <div class="calling-animation">
+                <h2>LLAMADA<br>123</h2>
+                <p style="color: white; font-size: 18px; margin-top: 10px;">Llamando...</p>
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let userData = {
+            username: '',
+            name: '',
+            document: '',
+            allergies: '',
+            diseases: '',
+            observations: ''
+        };
+        let uploadedEvidences = 0;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function login() {
+            const username = document.getElementById('login-user').value;
+            const password = document.getElementById('login-pass').value;
+            
+            if (!username || !password) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            isLoggedIn = true;
+            userData.username = username;
+            updateProfileDisplay();
+            showScreen('courses-screen');
+        }
+
+        function validateFirstStep() {
+            const username = document.getElementById('reg-user').value;
+            const password = document.getElementById('reg-pass').value;
+            const confirmPass = document.getElementById('reg-pass-confirm').value;
+            
+            if (!username || !password || !confirmPass) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            if (password !== confirmPass) {
+                alert('Las contraseñas no coinciden');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('La contraseña debe tener al menos 6 caracteres');
+                return;
+            }
+            
+            userData.username = username;
+            showScreen('register-details-screen');
+        }
+
+        function register() {
+            const name = document.getElementById('reg-name').value;
+            const doc = document.getElementById('reg-doc').value;
+            const allergies = document.getElementById('reg-allergies').value;
+            const diseases = document.getElementById('reg-diseases').value;
+            const observations = document.getElementById('reg-observations').value;
+            
+            if (!name || !doc) {
+                alert('Por favor completa al menos el nombre y documento');
+                return;
+            }
+            
+            userData.name = name;
+            userData.document = doc;
+            userData.allergies = allergies || 'Ninguna';
+            userData.diseases = diseases || 'Ninguna';
+            userData.observations = observations || 'Ninguna';
+            
+            isLoggedIn = true;
+            updateProfileDisplay();
+            alert('Usuario registrado exitosamente');
+            showScreen('courses-screen');
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            userData = {
+                username: '',
+                name: '',
+                document: '',
+                allergies: '',
+                diseases: '',
+                observations: ''
+            };
+            document.querySelectorAll('input, textarea').forEach(input => {
+                input.value = '';
+            });
+            showScreen('main-screen');
+        }
+
+        function updateProfileDisplay() {
+            document.getElementById('profile-name').textContent = userData.name || userData.username;
+            document.getElementById('profile-doc').textContent = 'Documento: ' + (userData.document || 'No registrado');
+            document.getElementById('profile-allergies').textContent = 'Alergias: ' + userData.allergies;
+            document.getElementById('profile-diseases').textContent = 'Enfermedades: ' + userData.diseases;
+            document.getElementById('profile-observations').textContent = 'Observaciones: ' + userData.observations;
+        }
+
+        function editProfile() {
+            alert('Funcionalidad de edición disponible próximamente');
+        }
+
+        function showEmergencyModal() {
+            document.getElementById('emergency-modal').classList.add('active');
+        }
+
+        function callEmergency() {
+            document.getElementById('emergency-modal').classList.remove('active');
+            document.getElementById('calling-modal').classList.add('active');
+            
+            setTimeout(() => {
+                closeModal();
+                alert('Llamada conectada con emergencias 123');
+            }, 3000);
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('active');
+            });
+        }
+
+        function showCourse(courseName) {
+            document.getElementById('course-detail-title').textContent = courseName;
+            showScreen('course-detail-screen');
+        }
+
+        function selectOption(element) {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function submitQuiz() {
+            const selected = document.querySelector('.quiz-option.selected');
+            if (!selected) {
+                alert('Por favor selecciona una respuesta');
+                return;
+            }
+            
+            const answer = selected.textContent;
+            if (answer === '123') {
+                alert('¡Correcto! Has completado el quiz exitosamente.');
+            } else {
+                alert('Respuesta incorrecta. La respuesta correcta es 123. ¡Inténtalo de nuevo!');
+                return;
+            }
+            
+            showScreen('course-detail-screen');
+        }
+
+        function uploadEvidence() {
+            if (uploadedEvidences >= 3) {
+                alert('Ya has subido el máximo de evidencias');
+                return;
+            }
+            
+            uploadedEvidences++;
+            const evidenceBox = document.getElementById('evidence-' + uploadedEvidences);
+            evidenceBox.classList.add('uploaded');
+            evidenceBox.innerHTML = '<span>✓</span><span>Archivo subido</span>';
+            alert('Archivo subido exitosamente');
+        }
+
+        function submitEvidence() {
+            if (uploadedEvidences === 0) {
+                alert('Por favor sube al menos una evidencia');
+                return;
+            }
+            
+            alert('Evidencias enviadas exitosamente');
+            showScreen('course-detail-screen');
+        }
+
+        function downloadCert() {
+            alert('Certificado descargado exitosamente');
+        }
+
+        function downloadCertificate(certName) {
+            alert('Descargando certificado de ' + certName + '...');
+            setTimeout(() => {
+                alert('Certificado de ' + certName + ' descargado');
+            }, 1000);
+        }
+
+        function showMaterial(type) {
+            document.querySelectorAll('.material-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const content = document.getElementById('material-content');
+            const materials = {
+                videos: {
+                    title: 'Videos del Curso',
+                    items: [
+                        '📹 Introducción a Primeros Auxilios',
+                        '📹 Técnicas de RCP',
+                        '📹 Vendajes básicos',
+                        '📹 Manejo de fracturas',
+                        '📹 Hemorragias y shock'
+                    ]
+                },
+                pdfs: {
+                    title: 'Documentos PDF',
+                    items: [
+                        '📄 Manual de Primeros Auxilios',
+                        '📄 Guía de RCP',
+                        '📄 Protocolos de emergencia',
+                        '📄 Signos vitales',
+                        '📄 Botiquín básico'
+                    ]
+                },
+                guides: {
+                    title: 'Guías de Estudio',
+                    items: [
+                        '📚 Guía completa de vendajes',
+                        '📚 Evaluación de víctimas',
+                        '📚 Manejo de quemaduras',
+                        '📚 Intoxicaciones comunes',
+                        '📚 Emergencias cardiovasculares'
+                    ]
+                },
+                images: {
+                    title: 'Imágenes y Diagramas',
+                    items: [
+                        '📷 Posiciones de recuperación',
+                        '📷 Puntos de presión',
+                        '📷 Tipos de vendajes',
+                        '📷 Maniobra de Heimlich',
+                        '📷 Anatomía básica'
+                    ]
+                },
+                links: {
+                    title: 'Enlaces Útiles',
+                    items: [
+                        '🔗 Cruz Roja Colombiana',
+                        '🔗 Ministerio de Salud',
+                        '🔗 Simuladores de RCP',
+                        '🔗 Videos educativos',
+                        '🔗 Foros de discusión'
+                    ]
+                }
+            };
+            
+            const selectedMaterial = materials[type];
+            let html = '<h3 style="color: #1e3a5f; margin-bottom: 20px;">' + selectedMaterial.title + '</h3>';
+            
+            selectedMaterial.items.forEach(item => {
+                html += '<div class="material-item">' + item + '</div>';
+            });
+            
+            content.innerHTML = html;
+        }
+
+        function goBackFromChat() {
+            if (isLoggedIn) {
+                showScreen('courses-screen');
+            } else {
+                showScreen('main-screen');
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            const chatMessages = document.getElementById('chatbot-messages');
+            
+            const userMsg = document.createElement('div');
+            userMsg.style.cssText = 'background: #1e3a5f; color: white; padding: 12px 16px; border-radius: 15px; margin: 10px 0; max-width: 70%; margin-left: auto; text-align: right;';
+            userMsg.textContent = message;
+            chatMessages.appendChild(userMsg);
+            
+            input.value = '';
+            
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.style.cssText = 'background: white; border: 2px solid #1e3a5f; color: #333; padding: 12px 16px; border-radius: 15px; margin: 10px 0; max-width: 70%;';
+                
+                const response = getBotResponse(message);
+                botMsg.textContent = response;
+                chatMessages.appendChild(botMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('rcp') || lowerMessage.includes('reanimación')) {
+                return 'Para realizar RCP básico: 1) Verifica la escena y la seguridad. 2) Llama al 123. 3) Realiza 30 compresiones torácicas seguidas de 2 ventilaciones. 4) Continúa hasta que llegue ayuda o la persona responda.';
+            } else if (lowerMessage.includes('vendaje') || lowerMessage.includes('vendar')) {
+                return 'Para un vendaje básico: 1) Limpia la herida con agua y jabón. 2) Aplica gasa estéril sobre la herida. 3) Envuelve con vendaje sin apretar demasiado. 4) Fija con cinta adhesiva.';
+            } else if (lowerMessage.includes('hemorragia') || lowerMessage.includes('sangrado')) {
+                return 'En caso de hemorragia: 1) Aplica presión directa sobre la herida con un paño limpio. 2) Eleva la extremidad afectada. 3) No retires el primer apósito si se empapa. 4) Llama al 123 si el sangrado no se detiene.';
+            } else if (lowerMessage.includes('quemadura')) {
+                return 'Para quemaduras leves: 1) Enfría la zona con agua fría durante 10-20 minutos. 2) NO uses hielo. 3) Cubre con gasa estéril. 4) NO revientes ampollas. Para quemaduras graves, llama al 123.';
+            } else if (lowerMessage.includes('fractura')) {
+                return 'Ante una posible fractura: 1) NO muevas la extremidad. 2) Inmoviliza con férula. 3) Aplica hielo envuelto en tela. 4) Llama al 123.';
+            } else {
+                return 'Puedo ayudarte con RCP, vendajes, hemorragias, quemaduras, fracturas y más. ¿Qué te gustaría saber?';
+            }
+        }
+
+        function startVoiceInput() {
+            alert('Funcionalidad de voz disponible próximamente');
+        }
+
+        function toggleEmergencyGuides() {
+            const guides = document.getElementById('emergency-guides');
+            guides.classList.toggle('active');
+        }
+
+        function showGuideDetail(guideType) {
+            const guides = {
+                vendaje: {
+                    title: '🩹 Vendaje Básico de Emergencia',
+                    content: `
+                        <h4>Pasos para un vendaje básico:</h4>
+                        <ol>
+                            <li>Lávate las manos o usa guantes si están disponibles</li>
+                            <li>Limpia la herida con agua limpia (evita alcohol directamente en la herida)</li>
+                            <li>Detén el sangrado aplicando presión con gasa limpia</li>
+                            <li>Aplica gasa estéril sobre la herida</li>
+                            <li>Envuelve con venda sin apretar demasiado (debe permitir circulación)</li>
+                            <li>Fija con cinta adhesiva o nudo</li>
+                            <li>Verifica que los dedos no se pongan morados (buena circulación)</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ Si la herida es profunda, no para de sangrar o hay objetos incrustados, NO intentes sacarlos. Llama al 123 inmediatamente.
+                        </div>
+                    `
+                },
+                rcp: {
+                    title: '❤️ RCP Básico (Solo Compresiones)',
+                    content: `
+                        <h4>Reanimación Cardiopulmonar:</h4>
+                        <ol>
+                            <li>Verifica que la escena sea segura</li>
+                            <li>Verifica si la persona responde (tócala y habla fuerte)</li>
+                            <li>Si no responde, llama al 123 INMEDIATAMENTE</li>
+                            <li>Coloca a la persona boca arriba en superficie firme</li>
+                            <li>Coloca el talón de una mano en el centro del pecho</li>
+                            <li>Coloca la otra mano encima, entrelaza dedos</li>
+                            <li>Comprime fuerte y rápido: 5-6 cm de profundidad</li>
+                            <li>Ritmo: 100-120 compresiones por minuto (como el ritmo de "Stayin' Alive")</li>
+                            <li>NO DETENGAS hasta que llegue ayuda o la persona responda</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ CRÍTICO: Llama al 123 antes de iniciar RCP. El RCP solo mantiene el flujo sanguíneo temporalmente. Se necesita ayuda profesional urgente.
+                        </div>
+                    `
+                },
+                hemorragia: {
+                    title: '🩸 Control de Hemorragias',
+                    content: `
+                        <h4>Pasos para controlar sangrado:</h4>
+                        <ol>
+                            <li>Usa guantes o bolsa plástica para protegerte</li>
+                            <li>Aplica PRESIÓN DIRECTA sobre la herida con tela limpia</li>
+                            <li>NO retires la primera tela aunque se empape</li>
+                            <li>Agrega más telas encima si es necesario</li>
+                            <li>Eleva la extremidad por encima del corazón (si es posible)</li>
+                            <li>Mantén la presión constante por 10-15 minutos</li>
+                            <li>Si el sangrado no se detiene, llama al 123</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ NO uses torniquete a menos que seas profesional. NO intentes limpiar heridas profundas. Prioridad: DETENER el sangrado y llamar al 123.
+                        </div>
+                    `
+                },
+                quemadura: {
+                    title: '🔥 Quemaduras - Primeros Auxilios',
+                    content: `
+                        <h4>Tratamiento inmediato:</h4>
+                        <ol>
+                            <li>Aleja a la persona de la fuente de calor</li>
+                            <li>Enfría la zona con agua fría (NO helada) durante 10-20 minutos</li>
+                            <li>NO uses hielo, mantequilla, pasta dental ni remedios caseros</li>
+                            <li>NO revientes ampollas</li>
+                            <li>Cubre con gasa estéril o tela limpia y seca</li>
+                            <li>NO apliques algodón directamente</li>
+                            <li>Si es extensa o de 3er grado, llama al 123</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ Llama al 123 si: la quemadura es más grande que tu mano, está en cara/manos/genitales, es profunda (piel blanca/negra), o la persona es niño/adulto mayor.
+                        </div>
+                    `
+                },
+                atragantamiento: {
+                    title: '🫁 Atragantamiento - Maniobra de Heimlich',
+                    content: `
+                        <h4>Si la persona NO puede hablar ni respirar:</h4>
+                        <ol>
+                            <li>Párate detrás de la persona</li>
+                            <li>Coloca un puño cerrado por encima del ombligo</li>
+                            <li>Agarra el puño con la otra mano</li>
+                            <li>Presiona hacia adentro y hacia arriba con fuerza</li>
+                            <li>Repite 5 veces o hasta que expulse el objeto</li>
+                            <li>Si pierde el conocimiento, acuéstala y llama al 123</li>
+                            <li>Inicia RCP si no respira</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ En BEBÉS: NO hagas Heimlich. Usa 5 golpes en la espalda alternados con 5 compresiones en el pecho. Llama al 123 inmediatamente.
+                        </div>
+                    `
+                },
+                shock: {
+                    title: '⚡ Estado de Shock',
+                    content: `
+                        <h4>Señales de shock:</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Piel pálida, fría y húmeda</li>
+                            <li>Pulso rápido y débil</li>
+                            <li>Respiración rápida y superficial</li>
+                            <li>Confusión o ansiedad</li>
+                            <li>Debilidad extrema</li>
+                        </ul>
+                        <h4 style="margin-top: 15px;">Qué hacer:</h4>
+                        <ol>
+                            <li>Llama al 123 INMEDIATAMENTE</li>
+                            <li>Acuesta a la persona boca arriba</li>
+                            <li>Eleva las piernas unos 30 cm (si no hay fractura)</li>
+                            <li>Afloja ropa apretada</li>
+                            <li>Cubre con manta para mantener temperatura</li>
+                            <li>NO des agua ni comida</li>
+                            <li>Monitorea respiración constantemente</li>
+                        </ol>
+                        <div class="warning-box">
+                            ⚠️ El shock es MORTAL si no se trata. Esta es una EMERGENCIA MÉDICA. Llama al 123 antes de cualquier otra acción.
+                        </div>
+                    `
+                }
+            };
+
+            const guide = guides[guideType];
+            const content = document.getElementById('guide-content');
+            content.innerHTML = `
+                <h4 style="color: #8b0000; margin-bottom: 15px;">${guide.title}</h4>
+                ${guide.content}
+            `;
+            
+            document.getElementById('guide-modal').classList.add('active');
+            toggleEmergencyGuides();
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guide-modal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
